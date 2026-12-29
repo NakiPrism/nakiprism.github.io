@@ -1,2 +1,2 @@
-// 文章未设置封面时，从这里随机取一张；留空则回退到 config.ts 中的 banner
-export default [] as string[];
+// 文章未设置封面时使用的占位图（可在文章 frontmatter 里用 cover 覆盖）
+export default ["/images/cover-placeholder.webp"];
