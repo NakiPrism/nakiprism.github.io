@@ -1,0 +1,81 @@
+<div class="gallery-wall">
+  <slot />
+</div>
+
+<style lang="stylus" is:global>
+.gallery-wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 16px 0;
+}
+
+.photo-item {
+  flex: 1 1 calc(var(--gallery-ratio, 1.3333) * 200px);
+  height: 200px;
+  max-width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: 0.3s;
+  background-color: var(--color-wrap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-item a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.photo-item:hover img {
+  transform: scale(1.1);
+}
+
+.photo-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+</style>
+
+<script>
+  import { createGalleryLink } from "../../utils/gallery";
+  import { onPageLoad } from "../../utils/pageLoad";
+
+  const initGallery = (wall: HTMLElement) => {
+    const images = Array.from(wall.querySelectorAll<HTMLImageElement>("img"));
+    if (!images.length) return;
+
+    const fragment = document.createDocumentFragment();
+
+    images.forEach((img) => {
+      const item = document.createElement("div");
+      item.className = "photo-item";
+
+      const link = createGalleryLink(img, {
+        onSize: (image) => {
+          item.style.setProperty(
+            "--gallery-ratio",
+            String(image.naturalWidth / image.naturalHeight)
+          );
+        },
+      });
+
+      link.appendChild(img);
+      item.appendChild(link);
+      fragment.appendChild(item);
+    });
+
+    wall.replaceChildren(fragment);
+  };
+
+  onPageLoad(() => {
+    document
+      .querySelectorAll<HTMLElement>(".gallery-wall")
+      .forEach(initGallery);
+  });
+</script>

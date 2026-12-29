@@ -1,0 +1,70 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { Icon } from "astro-icon/components";
+
+type Props = HTMLAttributes<"a">;
+
+const { href, ...props } = Astro.props;
+---
+
+<a class="main-nav-link-wrap" href={href} {...props}>
+  <Icon name="fa6-solid:yin-yang" class="main-nav-icon" size={24} />
+  <span class="main-nav-link"><slot /></span>
+</a>
+
+<style lang="stylus">
+  .main-nav-link-wrap {
+    color: var(--red-0);
+    opacity: 0.8;
+    text-decoration: none;
+    padding: 0 15px;
+    display: flex;
+    transition: .3s;
+
+    @media screen and (max-width: 959px) {
+      padding: 0 10px;
+    }
+
+    @media screen and (max-width: 767px) {
+      display: none;
+    }
+
+    &:hover {
+      opacity: 1;
+    }
+    &:hover .main-nav-icon {
+      transform: rotate(90deg) scale(1.1);
+    }
+  }
+
+  .main-nav-link {
+    color: var(--red-0);
+    opacity: 0.7;
+    text-decoration: none;
+    transition: opacity 0.2s;
+    padding: 20px 15px;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+
+  :global([data-theme='dark']) {
+    .main-nav-link, .main-nav-link-wrap {
+      color: var(--red-2);
+    }
+  }
+
+  .main-nav-icon {
+    opacity: 0.8;
+    color: var(--red-0);
+    text-decoration: none;
+    padding: 15px 5px;
+    display: flex;
+    align-items: center;
+    font-size: 24px;
+    font-weight: 400;
+    transform: rotate(90deg);
+    transition: transform 0.3s, color 0.3s;
+    cursor: var(--cursor-pointer, pointer);
+    will-change: transform;
+  }
+</style>

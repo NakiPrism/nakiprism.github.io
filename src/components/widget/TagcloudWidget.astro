@@ -1,0 +1,46 @@
+---
+import { __ } from "../../utils/i18n";
+import { getTagStats } from "../../utils/posts";
+import { taxonomyUrl } from "../../utils/taxonomy";
+
+const tags = await getTagStats();
+
+// Calculate font sizes
+const counts = [...tags.values()];
+const minCount = Math.min(...counts);
+const maxCount = Math.max(...counts);
+const minSize = 10;
+const maxSize = 20;
+
+function getFontSize(count: number): number {
+  if (minCount === maxCount) return 15; // default size
+  return (
+    minSize + ((count - minCount) / (maxCount - minCount)) * (maxSize - minSize)
+  );
+}
+---
+
+{
+  tags.size > 0 && (
+    <div class="widget-wrapper">
+      <div class="widget-wrap" data-aos="fade-up">
+        <h3 class="widget-title">{__("tagcloud")}</h3>
+        <div class="widget">
+          <div class="tagcloud">
+            {[...tags.entries()]
+              .sort((a, b) => b[1] - a[1])
+              .map(([tag, count]) => (
+                <a
+                  href={taxonomyUrl("tags", tag)}
+                  style={`font-size: ${getFontSize(count)}px;`}
+                  data-pjax-state=""
+                >
+                  {tag}
+                </a>
+              ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

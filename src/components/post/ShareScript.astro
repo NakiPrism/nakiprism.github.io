@@ -1,0 +1,150 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+import { BANNER, SITE } from "../../utils/config";
+import { urlFor } from "../../utils/urlFor";
+
+type Props = {
+  post: CollectionEntry<"blog">;
+};
+
+const { post } = Astro.props;
+const absoluteCoverUrl = urlFor(post.data.cover || BANNER, true);
+const postUrl = urlFor(`blog/${post.id}`, true);
+---
+
+<script
+  is:inline
+  define:vars={{
+    title: post.data.title,
+    desc: post.data.excerpt || post.data.description || post.data.title,
+    cover: absoluteCoverUrl,
+    author: post.data.author || SITE.author,
+    url: postUrl,
+  }}
+>
+  window.__REIMU_POST__ = {
+    title: title,
+    desc: desc,
+    cover: cover,
+    author: author,
+    url: url,
+  };
+</script>
+<script>
+  import { onPageLoad } from "../../utils/pageLoad";
+
+  let cleanupShare: (() => void) | undefined;
+
+  onPageLoad(
+    () => {
+      const weixinIcon =
+        document.querySelector<HTMLElement>(".share-icon-weixin");
+      if (!weixinIcon) return;
+
+      let disposed = false;
+      let generating = false;
+
+      const $id = <T extends HTMLElement>(selector: string) =>
+        weixinIcon.querySelector<T>(selector);
+
+      const generateImage = async () => {
+        const post = window.__REIMU_POST__;
+        if (!post) return;
+
+        generating = true;
+        const { cover, desc, title, author, url } = post;
+
+        const banner = $id<HTMLImageElement>("#share-weixin-banner");
+        if (banner) banner.src = cover;
+        const titleEl = $id<HTMLDivElement>("#share-weixin-title");
+        if (titleEl) titleEl.innerText = title;
+        const descEl = $id<HTMLDivElement>("#share-weixin-desc");
+        if (descEl) descEl.innerText = desc;
+        const authorEl = $id<HTMLDivElement>("#share-weixin-author");
+        if (authorEl) authorEl.innerText = "By: " + author;
+
+        try {
+          const QRCode = await import("qrcode");
+          const dataUrl = await new Promise<string>((resolve, reject) => {
+            QRCode.toDataURL(url, (error, value) => {
+              if (error) reject(error);
+              else resolve(value);
+            });
+          });
+          if (disposed) return;
+
+          const qr = $id<HTMLImageElement>("#share-weixin-qr");
+          if (qr) qr.src = dataUrl;
+          const dom = $id(".share-weixin-dom");
+          const canvas = $id(".share-weixin-canvas");
+          if (!dom || !canvas) return;
+
+          const { snapdom } = await import("@zumer/snapdom");
+          if (disposed) return;
+
+          try {
+            canvas.appendChild(await snapdom.toPng(dom));
+          } catch {
+            if (disposed) return;
+            $id("#share-weixin-banner")?.remove();
+            canvas.appendChild(await snapdom.toPng(dom));
+          }
+        } catch (error) {
+          console.error(error);
+        } finally {
+          generating = false;
+        }
+      };
+
+      const handler = function (this: HTMLElement, e: Event) {
+        const shareWeixin = $id<HTMLElement>("#share-weixin");
+        if (!shareWeixin) return;
+
+        const iconPosition = this.getBoundingClientRect();
+        if (iconPosition.x - 148 < 0) {
+          shareWeixin.style.left = `-${iconPosition.x - 10}px`;
+        } else if (iconPosition.x + 172 > window.innerWidth) {
+          shareWeixin.style.left = `-${310 - window.innerWidth + iconPosition.x}px`;
+        } else {
+          shareWeixin.style.left = "-138px";
+        }
+
+        if (e.target === this) {
+          if (!shareWeixin.classList.contains("active")) {
+            shareWeixin.style.display = "block";
+            requestAnimationFrame(() => {
+              shareWeixin.classList.add("active");
+            });
+          } else {
+            shareWeixin.classList.remove("active");
+            const onEnd = (ev: TransitionEvent) => {
+              if (ev.propertyName === "opacity") {
+                shareWeixin.style.display = "none";
+                shareWeixin.removeEventListener("transitionend", onEnd);
+              }
+            };
+            shareWeixin.addEventListener("transitionend", onEnd);
+          }
+        }
+
+        if ($id(".share-weixin-canvas")?.children.length || generating) {
+          return;
+        }
+
+        void generateImage();
+      };
+
+      weixinIcon.addEventListener("click", handler);
+      cleanupShare = () => {
+        disposed = true;
+        generating = false;
+        weixinIcon.removeEventListener("click", handler);
+      };
+    },
+    () => {
+      cleanupShare?.();
+      cleanupShare = undefined;
+    }
+  );
+</script>

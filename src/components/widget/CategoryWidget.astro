@@ -1,0 +1,30 @@
+---
+import { __ } from "../../utils/i18n";
+import { getCategoryStats } from "../../utils/posts";
+import { taxonomyUrl } from "../../utils/taxonomy";
+
+const categories = await getCategoryStats();
+---
+
+{
+  categories.size > 0 && (
+    <div class="widget-wrapper">
+      <div class="widget-wrap" data-aos="fade-up">
+        <h3 class="widget-title">{__("categories")}</h3>
+        <div class="widget">
+          <ul>
+            {[...categories.entries()]
+              .sort((a, b) => b[1] - a[1])
+              .map(([category]) => (
+                <li>
+                  <a href={taxonomyUrl("categories", category)}>
+                    {category}
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}

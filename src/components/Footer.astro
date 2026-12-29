@@ -1,21 +1,208 @@
 ---
+import { Icon } from "astro-icon/components";
 
-import { profileConfig } from "../config";
-import { url } from "../utils/url-utils";
+import { getSiteStats } from "../utils/posts";
+import { formatWordCount, formatReadingTime } from "../utils/wordCount";
+import { SITE, FOOTER } from "../utils/config";
+import { urlFor } from "../utils/urlFor";
+import { __ } from "../utils/i18n";
 
-const currentYear = new Date().getFullYear();
+const siteStats = await getSiteStats();
+const totalcount = formatWordCount(siteStats.words);
+const totalmin2read = formatReadingTime(siteStats.minutes);
+const taichiUrl = urlFor("images/taichi.png");
 ---
 
-<!--<div class="border-t border-[var(&#45;&#45;primary)] mx-16 border-dashed py-8 max-w-[var(&#45;&#45;page-width)] flex flex-col items-center justify-center px-6">-->
-<div class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"></div>
-<!--<div class="transition bg-[oklch(92%_0.01_var(&#45;&#45;hue))] dark:bg-black rounded-2xl py-8 mt-4 mb-8 flex flex-col items-center justify-center px-6">-->
-<div class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center px-6">
-    <div class="transition text-50 text-sm text-center">
-        &copy; <span id="copyright-year">{currentYear}</span> {profileConfig.name}. All Rights Reserved. /
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('rss.xml')}>RSS</a> /
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('sitemap-index.xml')}>Sitemap</a><br>
-        Powered by
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://astro.build">Astro</a> &
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://github.com/saicaca/fuwari">Fuwari</a>
+<footer id="footer">
+  <div style="width: 100%; overflow: hidden">
+    <div class="footer-line"></div>
+  </div>
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      <div>
+        <Icon name="fa6-regular:copyright" />
+        {FOOTER.since}-{new Date().getFullYear()}
+        <span class="footer-info-sep"></span>
+        {SITE.author || SITE.title}
+      </div>
+      {
+        FOOTER.powered && (
+          <div>
+            {__("powered_by")}&nbsp;
+            <a
+              href="https://astro.build/"
+              rel="noopener external nofollow noreferrer"
+              target="_blank"
+            >
+              Astro
+            </a>
+            &nbsp; Theme.
+            <a
+              href="https://github.com/D-Sketon/astro-theme-reimu"
+              rel="noopener external nofollow noreferrer"
+              target="_blank"
+            >
+              Reimu
+            </a>
+          </div>
+        )
+      }
+      {
+        FOOTER.count && (
+          <div>
+            <Icon name="fa6-solid:paintbrush" />
+            &nbsp;
+            {totalcount}
+            &nbsp;|&nbsp;
+            <Icon name="fa6-solid:mug-saucer" />
+            &nbsp;
+            {totalmin2read}
+          </div>
+        )
+      }
+      {
+        FOOTER.busuanzi && (
+          <div>
+            <Icon name="fa6-solid:eye" />
+            &nbsp;
+            <span id="busuanzi_container_site_pv">
+              {__("busuanzi.pv")}&nbsp;
+              <span id="busuanzi_value_site_pv" />
+            </span>
+            &nbsp;|&nbsp;
+            <Icon name="fa6-solid:user" />
+            &nbsp;
+            <span id="busuanzi_container_site_uv">
+              {__("busuanzi.uv")}&nbsp;
+              <span id="busuanzi_value_site_uv" />
+            </span>
+          </div>
+        )
+      }
+      {
+        FOOTER.icp?.icpnumber && (
+          <div class="footer-beian">
+            <a
+              target="_blank"
+              rel="noopener external nofollow noreferrer"
+              href="https://beian.miit.gov.cn"
+            >
+              {FOOTER.icp.icpnumber}
+            </a>
+          </div>
+        )
+      }
+      {
+        FOOTER.icp?.beian && FOOTER.icp?.recordcode && (
+          <div class="footer-beian">
+            <img
+              style="object-fit: contain;margin-right: 2px;"
+              src={urlFor("images/beian.png")}
+              alt=""
+            />
+            <a
+              target="_blank"
+              rel="noopener external nofollow noreferrer"
+              href={`https://beian.mps.gov.cn/#/query/webSearch?code=${FOOTER.icp.recordcode}`}
+            >
+              {FOOTER.icp.beian}
+            </a>
+          </div>
+        )
+      }
+      {
+        FOOTER.moe_icp?.icpnumber && (
+          <div class="footer-beian">
+            <img
+              style="object-fit: contain;margin-right: 2px;"
+              src="https://icp.gov.moe/images/ico64.png"
+              alt=""
+              width="24"
+              height="24"
+            />
+            <a
+              target="_blank"
+              rel="noopener external nofollow noreferrer"
+              href={`https://icp.gov.moe/?keyword=${FOOTER.moe_icp.icpnumber}`}
+            >
+              萌ICP备{FOOTER.moe_icp.icpnumber}号
+            </a>
+          </div>
+        )
+      }
     </div>
-</div>
+  </div>
+</footer>
+
+<style lang="stylus" define:vars={{ imageUrl: `url('${taichiUrl}')` }}>
+  #footer {
+    background: linear-gradient(
+      to top,
+      var(--color-footer-background) 50%,
+      transparent
+    );
+    padding: 40px 0 20px;
+    color: var(--grey-9);
+    transition: 1s;
+
+    &:hover {
+      .footer-line {
+        transition: opacity 0.3s;
+        opacity: 0.5;
+      }
+    }
+
+    a {
+      color: var(--color-link);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .footer-beian {
+    a {
+      color: var(--grey-9) !important;
+    }
+  }
+
+  .footer-line {
+    margin: 20px 0 40px;
+    opacity: 0.3;
+    width: 200%;
+    height: 10px;
+    background: linear-gradient(to left, var(--red-1) 50%, transparent 0%) repeat-x 0 0 / 100px 10px;
+    transition: opacity 0.3s;
+    animation: transform-all 3s linear infinite;
+    filter: drop-shadow(0px 0px 2px var(--red-1));
+  }
+
+  #footer-info {
+    line-height: 1.67;
+    font-size: 0.85em;
+
+    div {
+      margin: 8px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+
+  .footer-info-sep {
+    width: 24px;
+    height: 24px;
+    opacity: 0.8;
+    background: var(--imageUrl) no-repeat center / 80%;
+    animation: rotate-all 3s infinite;
+    animation-timing-function: linear;
+  }
+
+  @keyframes transform-all {
+    100% {
+      transform: translateX(-100px);
+    }
+  }
+</style>

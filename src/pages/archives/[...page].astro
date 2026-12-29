@@ -1,0 +1,42 @@
+---
+import type { GetStaticPaths, Page } from "astro";
+import type { CollectionEntry } from "astro:content";
+
+import { __ } from "../../utils/i18n";
+import TaxonomyLayout from "../../components/TaxonomyLayout.astro";
+import TaxonomyList from "../../components/partial/TaxonomyList.astro";
+import ArchiveList from "../../components/ArchiveList.astro";
+import {
+  getCategoryStats,
+  getSortedPosts,
+  getTagStats,
+} from "../../utils/posts";
+import { urlFor } from "../../utils/urlFor";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  return paginate(await getSortedPosts(), {
+    pageSize: 10,
+  });
+}) satisfies GetStaticPaths;
+
+type Props = {
+  page: Page<CollectionEntry<"blog">>;
+};
+
+const { page } = Astro.props;
+const [tags, categories] = await Promise.all([
+  getTagStats(),
+  getCategoryStats(),
+]);
+---
+
+<TaxonomyLayout
+  title={__("archive_a")}
+  url={urlFor("archives")}
+  paginationUrl="/archives"
+  page={page}
+>
+  <TaxonomyList kind="tags" items={[...tags.keys()]} />
+  <TaxonomyList kind="categories" items={[...categories.keys()]} />
+  <ArchiveList page={page} />
+</TaxonomyLayout>

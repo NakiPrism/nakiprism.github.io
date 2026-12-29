@@ -1,0 +1,58 @@
+.sidebar-top {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 48px;
+  height: 48px;
+  background-color: var(--color-wrap);
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: var(--shadow-card-hover);
+  z-index: 999;
+  user-select: none;
+  transition: opacity 1s;
+  cursor: var(--cursor-pointer, pointer) !important;
+  appearance: none;
+
+  img {
+    display: block;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    transition: .3s;
+    animation: rotate-all 3s linear infinite;
+    opacity: 0;
+  }
+
+  .arrow-up {
+    position: absolute;
+    left: 9px;
+    top: 9px;
+    transition: .3s;
+    opacity: 1;
+    width: 30px;
+    height: 30px;
+    color: var(--red-1);
+    text-align: center;
+  }
+
+  @media (hover: hover) {
+    img {
+      opacity: 1;
+    }
+
+    .arrow-up {
+      opacity: 0;
+    }
+
+    &:hover {
+      img {
+        opacity: 0;
+      }
+      .arrow-up {
+        opacity: 1;
+      }
+    }
+  }
+}

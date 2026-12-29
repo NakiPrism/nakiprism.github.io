@@ -1,0 +1,37 @@
+---
+import type { GetStaticPaths, Page } from "astro";
+import type { CollectionEntry } from "astro:content";
+
+import { __ } from "../../../utils/i18n";
+import TaxonomyLayout from "../../../components/TaxonomyLayout.astro";
+import TaxonomyList from "../../../components/partial/TaxonomyList.astro";
+import ArchiveList from "../../../components/ArchiveList.astro";
+import {
+  buildTaxonomyPaths,
+  taxonomyPath,
+  taxonomyUrl,
+} from "../../../utils/taxonomy";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  return buildTaxonomyPaths("categories", paginate);
+}) satisfies GetStaticPaths;
+
+type Props = {
+  page: Page<CollectionEntry<"blog">>;
+  categories: string[];
+};
+
+const { page, categories } = Astro.props;
+const category = Astro.params.category ?? "";
+const title = `${__("category")}: ${category}`;
+---
+
+<TaxonomyLayout
+  title={title}
+  url={taxonomyUrl("categories", category)}
+  paginationUrl={taxonomyPath("categories", category)}
+  page={page}
+>
+  <TaxonomyList kind="categories" items={categories} />
+  <ArchiveList page={page} />
+</TaxonomyLayout>

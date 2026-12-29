@@ -1,0 +1,30 @@
+---
+import { __ } from "../../utils/i18n";
+import { getTagStats } from "../../utils/posts";
+import { taxonomyUrl } from "../../utils/taxonomy";
+
+const tags = await getTagStats();
+---
+
+{
+  tags.size > 0 && (
+    <div class="widget-wrapper">
+      <div class="widget-wrap" data-aos="fade-up">
+        <h3 class="widget-title">{__("tags")}</h3>
+        <div class="widget">
+          <ul>
+            {[...tags.entries()]
+              .sort((a, b) => b[1] - a[1])
+              .map(([tag]) => (
+                <li>
+                  <a href={taxonomyUrl("tags", tag)}>
+                    {tag}
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}

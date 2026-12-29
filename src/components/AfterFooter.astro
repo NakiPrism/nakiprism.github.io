@@ -1,0 +1,101 @@
+---
+import { FOOTER, FIREWORK } from "../utils/config";
+import packageData from "../../package.json";
+const firework = FIREWORK;
+
+const copyright = String.raw`
+ ______     ______     __     __    __     __  __    
+/\  == \   /\  ___\   /\ \   /\ "-./  \   /\ \/\ \   
+\ \  __<   \ \  __\   \ \ \  \ \ \-./\ \  \ \ \_\ \  
+ \ \_\ \_\  \ \_____\  \ \_\  \ \_\ \ \_\  \ \_____\ 
+  \/_/ /_/   \/_____/   \/_/   \/_/  \/_/   \/_____/ 
+                                                  
+`
+---
+
+<!-- busuanzi -->
+{
+  FOOTER.busuanzi && (
+    <script>
+      import { onPageLoad } from "../utils/pageLoad";
+
+      onPageLoad(() => {
+        window.loadScript(
+          "https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js",
+          "busuanzi-script"
+        );
+      });
+    </script>
+  )
+}
+
+<!-- aos -->
+<script>
+  import AOS from "@reimujs/aos";
+
+  import { onPageLoad } from "../utils/pageLoad";
+
+  onPageLoad(
+    () => {
+      AOS.init({
+        duration: 1000,
+        easing: "ease",
+        once: true,
+        offset: 50,
+      });
+    },
+    () => AOS.destroy()
+  );
+</script>
+<!-- Firework -->
+{firework.enable && (
+  <>
+    <script>
+      import { onPageLoad } from "../utils/pageLoad";
+
+      let runId = 0;
+      let cleanupFirework: (() => void) | undefined;
+
+      const initFirework = async () => {
+        const currentRun = ++runId;
+        const config = window.__FIREWORK_CONFIG__;
+
+        if (!config?.enable) return;
+
+        if (
+          config.disable_on_mobile &&
+          ("ontouchstart" in window || navigator.maxTouchPoints > 0)
+        ) {
+          return;
+        }
+
+        try {
+          const { default: fire } = await import("mouse-firework");
+          if (currentRun !== runId) return;
+          cleanupFirework = fire(config.options as Parameters<typeof fire>[0]);
+        } catch (e) {
+          console.warn("Failed to load mouse-firework", e);
+        }
+      };
+
+      onPageLoad(
+        () => {
+          void initFirework();
+        },
+        () => {
+          runId++;
+          cleanupFirework?.();
+          cleanupFirework = undefined;
+        }
+      );
+    </script>
+    <script is:inline define:vars={{ firework }}>
+      window.__FIREWORK_CONFIG__ = firework;
+    </script>
+  </>
+)}
+<!-- Copyright -->
+<script is:inline define:vars={{ copyright, version: packageData.version }}>
+  console.log(String.raw`%c ${copyright}`,'color: #ff5252;')
+  console.log('%c Theme.Reimu v' + `${version}` + ' %c https://github.com/D-Sketon/astro-theme-reimu ', 'color: white; background: #ff5252; padding:5px 0;', 'padding:4px;border:1px solid #ff5252;')
+</script>
